@@ -1,0 +1,8 @@
+{
+  email YOUR_EMAIL_HERE
+}
+
+{$NVR_DOMAIN:localhost} {
+  encode gzip
+  reverse_proxy app:3000
+}

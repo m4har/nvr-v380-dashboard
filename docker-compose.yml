@@ -1,0 +1,48 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    mem_limit: 256m
+    env_file: .env
+    environment:
+      NODE_OPTIONS: --max-old-space-size=192
+      SQLITE_PATH: /data/nvr.db
+      DEFAULT_STORAGE_ROOT: /recordings
+      STORAGE_ROOTS: /recordings,/mnt,/media,/data
+      MEDIAMTX_API: http://mediamtx:9997
+      MEDIAMTX_PLAYBACK: http://mediamtx:9996
+      MEDIAMTX_WEBRTC: http://mediamtx:8889
+    volumes:
+      - nvr-data:/data
+      - recordings:/recordings
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mediamtx
+
+  mediamtx:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.mediamtx
+    restart: unless-stopped
+    mem_limit: 384m
+    environment:
+      HOOK_SECRET: ${HOOK_SECRET}
+      HOOK_APP_URL: ${HOOK_APP_URL:-http://app:3000}
+      WEBRTC_ADDITIONAL_HOSTS: ${WEBRTC_ADDITIONAL_HOSTS:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data/recordings:/recordings
+      - ${PWD}/data/recordings:${PWD}/data/recordings
+    ports:
+      - "8554:8554"
+      - "8189:8189"
+      - "8189:8189/udp"
+      - "8889:8889"
+      - "9996:9996"
+      - "9997:9997"
+
+volumes:
+  nvr-data:
+  recordings:

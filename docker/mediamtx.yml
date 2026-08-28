@@ -1,0 +1,48 @@
+logLevel: info
+api: yes
+apiAddress: :9997
+metrics: no
+pprof: no
+playback: yes
+playbackAddress: :9996
+rtsp: yes
+rtspAddress: :8554
+rtmp: no
+hls: no
+webrtc: yes
+webrtcAddress: :8889
+webrtcLocalUDPAddress: :8189
+webrtcLocalTCPAddress: :8189
+webrtcIPsFromInterfaces: yes
+webrtcAdditionalHosts: __WEBRTC_HOSTS__
+
+# Custom config replaces MediaMTX defaults. Without this, the control API is 401
+# (v1.20 only allows api from 127.0.0.1 in the stock file).
+authInternalUsers:
+  - user: any
+    pass:
+    ips: []
+    permissions:
+      - action: publish
+      - action: read
+      - action: playback
+  - user: any
+    pass:
+    ips: ["127.0.0.1", "::1", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]
+    permissions:
+      - action: api
+
+pathDefaults:
+  sourceOnDemand: no
+  record: yes
+  recordFormat: fmp4
+  recordPath: /recordings/%path/%Y-%m-%d_%H-%M-%S-%f
+  rtspTransport: tcp
+  rtspAnyPort: yes
+  recordSegmentDuration: 10m
+  recordDeleteAfter: 0s
+  runOnOnline: 'curl -sS -X POST -H "Authorization: Bearer __HOOK_SECRET__" -H "Content-Type: application/json" -d "{\"path\":\"$MTX_PATH\",\"type\":\"online\"}" __HOOK_APP__/api/hooks/status'
+  runOnOffline: 'curl -sS -X POST -H "Authorization: Bearer __HOOK_SECRET__" -H "Content-Type: application/json" -d "{\"path\":\"$MTX_PATH\",\"type\":\"offline\"}" __HOOK_APP__/api/hooks/status'
+  runOnRecordSegmentComplete: 'curl -sS -X POST -H "Authorization: Bearer __HOOK_SECRET__" -H "Content-Type: application/json" -d "{\"path\":\"$MTX_PATH\",\"segmentPath\":\"$MTX_SEGMENT_PATH\",\"duration\":\"$MTX_SEGMENT_DURATION\"}" __HOOK_APP__/api/hooks/segment'
+
+paths: {}

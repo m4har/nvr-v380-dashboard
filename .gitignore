@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+data
+*.db
+*.db-journal
+.env
+.env.local
+snapshots
+recordings
+dist
+.DS_Store
+tsconfig.tsbuildinfo
+test-results
+playwright-report

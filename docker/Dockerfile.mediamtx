@@ -1,0 +1,7 @@
+FROM alpine:3.21
+RUN apk add --no-cache curl
+COPY --from=bluenviron/mediamtx:latest /mediamtx /usr/local/bin/mediamtx
+COPY docker/mediamtx.yml /mediamtx.yml
+COPY docker/mediamtx-entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+ENTRYPOINT ["/entrypoint.sh"]
